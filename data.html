@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北京理工大学 计算机学院 研究生招生数据分析</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0c10;
+            --panel: #111318;
+            --border: #1e2330;
+            --accent: #e8a94a;
+            --accent2: #4a9ee8;
+            --accent3: #e84a6a;
+            --accent4: #4ae8a9;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --glow: rgba(232, 169, 74, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Noto Serif SC', serif;
+            min-height: 100vh;
+            padding: 32px 24px;
+            background-image:
+                    radial-gradient(ellipse at 20% 0%, rgba(232,169,74,0.06) 0%, transparent 60%),
+                    radial-gradient(ellipse at 80% 100%, rgba(74,158,232,0.06) 0%, transparent 60%);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin: 0 auto 24px;
+        }
+        .header h1 {
+            font-size: clamp(1.4rem, 3vw, 2.2rem);
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            color: #fff;
+        }
+        .header .sub {
+            margin-top: 8px;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        @media (max-width: 900px) {
+            .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.6s ease both;
+        }
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+        .panel.accent2::before { background: linear-gradient(90deg, transparent, var(--accent2), transparent); }
+        .panel.accent3::before { background: linear-gradient(90deg, transparent, var(--accent3), transparent); }
+        .panel.accent4::before { background: linear-gradient(90deg, transparent, var(--accent4), transparent); }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-title {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-big {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+        /* Score distribution bar chart */
+        .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+        .bar-row { display: flex; align-items: center; gap: 12px; }
+        .bar-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--muted);
+            width: 80px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+        .bar-wrap {
+            flex: 1;
+            height: 28px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 0.68rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #fff;
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .bar-admitted { background: var(--accent4); opacity: 0.85; }
+        .bar-not { background: var(--accent3); opacity: 0.6; }
+        .bar-num {
+            position: absolute;
+            right: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Score comparison table */
+        .compare-table { width: 100%; border-collapse: collapse; }
+        .compare-table th {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .compare-table td {
+            padding: 12px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(30,35,48,0.5);
+        }
+        .compare-table tr:last-child td { border-bottom: none; }
+        .score-bar-mini {
+            display: inline-block;
+            height: 6px;
+            border-radius: 3px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        /* Campus breakdown */
+        .campus-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+        .campus-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        .campus-name {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .campus-count {
+            font-size: 1.8rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        .campus-detail {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        /* Timeline */
+        .timeline { display: flex; align-items: stretch; gap: 0; }
+        .tl-item {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            padding: 0 8px;
+        }
+        .tl-item::after {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: var(--border);
+        }
+        .tl-item:last-child::after { display: none; }
+        .tl-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--panel);
+            border: 2px solid var(--accent);
+            margin: 0 auto 8px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .tl-date { font-size: 0.65rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+        .tl-desc { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+        /* Advice cards */
+        .advice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .advice-card {
+            background: rgba(255,255,255,0.02);
+            border-left: 3px solid var(--accent);
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+        }
+        .advice-card.a2 { border-left-color: var(--accent2); }
+        .advice-card.a3 { border-left-color: var(--accent4); }
+        .advice-card.a4 { border-left-color: var(--accent3); }
+        .advice-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .advice-body { font-size: 0.75rem; color: var(--muted); line-height: 1.7; }
+        .advice-body strong { color: var(--accent); }
+
+        /* Target score gauge */
+        .gauge-wrap { position: relative; padding: 20px 0 10px; }
+        .score-track {
+            height: 16px;
+            background: var(--border);
+            border-radius: 8px;
+            overflow: visible;
+            position: relative;
+            margin: 20px 0;
+        }
+        .score-fill {
+            height: 100%;
+            border-radius: 8px;
+            background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent4));
+            position: relative;
+        }
+        .score-marker {
+            position: absolute;
+            top: -24px;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            white-space: nowrap;
+        }
+        .score-tick {
+            position: absolute;
+            top: -8px;
+            width: 2px;
+            height: 32px;
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-50%);
+        }
+        .score-tick-label {
+            position: absolute;
+            top: 26px;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .section-gap { margin-top: 32px; }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-family: 'JetBrains Mono', monospace;
+            margin-left: 6px;
+        }
+        .tag-gold { background: rgba(232,169,74,0.15); color: var(--accent); }
+        .tag-blue { background: rgba(74,158,232,0.15); color: var(--accent2); }
+        .tag-red { background: rgba(232,74,106,0.15); color: var(--accent3); }
+        .tag-green { background: rgba(74,232,169,0.15); color: var(--accent4); }
+
+        .note-box {
+            background: rgba(232,169,74,0.06);
+            border: 1px solid rgba(232,169,74,0.2);
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 0.78rem;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+        .note-box strong { color: var(--accent); }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 32px 0;
+        }
+
+        /* Stagger animations */
+        .panel:nth-child(1) { animation-delay: 0.05s; }
+        .panel:nth-child(2) { animation-delay: 0.10s; }
+        .panel:nth-child(3) { animation-delay: 0.15s; }
+        .panel:nth-child(4) { animation-delay: 0.20s; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>北京理工大学 · 计算机学院研究生招生分析</h1>
+    <div class="sub">软件工程 085405 ｜ 2023–2024年数据</div>
+</div>
+
+<div class="grid" style="max-width:1200px;margin:0 auto;">
+
+    <!-- KPI Row -->
+    <div class="grid-4" style="animation-delay:0s;">
+        <div class="panel" style="animation-delay:0.05s">
+            <div class="panel-title">2024 复试线</div>
+            <div class="stat-big">352</div>
+            <div class="stat-label">普通计划初试最低入围分</div>
+            <div style="margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--accent3)">▲ +22分 vs 2023年(330)</div>
+        </div>
+        <div class="panel accent2" style="animation-delay:0.10s">
+            <div class="panel-title">参加复试人数</div>
+            <div class="stat-big" style="color:var(--accent2)">118</div>
+            <div class="stat-label">2024年普通计划</div>
+            <div style="margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted)">2023年: 114人</div>
+        </div>
+        <div class="panel accent4" style="animation-delay:0.15s">
+            <div class="panel-title">最终录取人数</div>
+            <div class="stat-big" style="color:var(--accent4)">78</div>
+            <div class="stat-label">普通计划（含三校区）</div>
+            <div style="margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted)">2023年: 71人 | 统考名额: 36人</div>
+        </div>
+        <div class="panel accent3" style="animation-delay:0.20s">
+            <div class="panel-title">复试录取率</div>
+            <div class="stat-big" style="color:var(--accent3)">66%</div>
+            <div class="stat-label">78/118 进入复试者</div>
+            <div style="margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted)">2023年: 62%</div>
+        </div>
+    </div>
+
+    <!-- Score Distribution -->
+    <div class="panel" style="animation-delay:0.25s">
+        <div class="panel-title">各初试分数段 · 复试人数与录取率（2024年 软件工程普通计划）</div>
+        <div class="bar-chart">
+            <!-- [400,432) 19人 18录取 95% -->
+            <div class="bar-row">
+                <div class="bar-label">[400, 432)</div>
+                <div style="flex:1;position:relative">
+                    <div style="display:flex;gap:4px;align-items:center">
+                        <div class="bar-wrap" style="height:24px">
+                            <div class="bar-fill bar-admitted" style="width:95%">
+                                <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem">录取18人</span>
+                                <span class="bar-num">95%</span>
+                            </div>
+                        </div>
+                        <div class="bar-wrap" style="height:24px;width:60px;flex:none">
+                            <div class="bar-fill bar-not" style="width:5%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);width:60px;text-align:right">共19人</div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-label">[390, 400)</div>
+                <div style="flex:1">
+                    <div style="display:flex;gap:4px;align-items:center">
+                        <div class="bar-wrap" style="height:24px">
+                            <div class="bar-fill bar-admitted" style="width:85%">
+                                <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem">录取11人</span>
+                                <span class="bar-num">85%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);width:60px;text-align:right">共13人</div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-label">[380, 390)</div>
+                <div style="flex:1">
+                    <div style="display:flex;gap:4px;align-items:center">
+                        <div class="bar-wrap" style="height:24px">
+                            <div class="bar-fill bar-admitted" style="width:77%">
+                                <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem">录取17人</span>
+                                <span class="bar-num">77%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);width:60px;text-align:right">共22人</div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-label">[370, 380)</div>
+                <div style="flex:1">
+                    <div style="display:flex;gap:4px;align-items:center">
+                        <div class="bar-wrap" style="height:24px">
+                            <div class="bar-fill bar-admitted" style="width:55%;background:var(--accent)">
+                                <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem">录取16人</span>
+                                <span class="bar-num">55%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--accent3);width:60px;text-align:right">共29人⚠</div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-label">[360, 370)</div>
+                <div style="flex:1">
+                    <div style="display:flex;gap:4px;align-items:center">
+                        <div class="bar-wrap" style="height:24px">
+                            <div class="bar-fill bar-admitted" style="width:61%;background:var(--accent)">
+                                <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem">录取11人</span>
+                                <span class="bar-num">61%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);width:60px;text-align:right">共18人</div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-label">[352, 360)</div>
+                <div style="flex:1">
+                    <div style="display:flex;gap:4px;align-items:center">
+                        <div class="bar-wrap" style="height:24px">
+                            <div class="bar-fill bar-admitted" style="width:29%;background:var(--accent3)">
+                                <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem">录取5人</span>
+                                <span class="bar-num">29%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--accent3);width:60px;text-align:right">共17人</div>
+            </div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:20px;flex-wrap:wrap">
+            <span style="font-size:0.7rem;color:var(--muted)"><span style="color:var(--accent4)">■</span> 录取（中关村/信创/唐山）</span>
+            <span style="font-size:0.7rem;color:var(--muted)"><span style="color:var(--accent)">■</span> 竞争激烈区间</span>
+            <span style="font-size:0.7rem;color:var(--muted)"><span style="color:var(--accent3)">■</span> 高淘汰风险</span>
+        </div>
+    </div>
+
+    <!-- Score Comparison & Campus Breakdown -->
+    <div class="grid-2" style="animation-delay:0.3s">
+
+        <div class="panel accent2">
+            <div class="panel-title">录取 vs 未录取 · 各科均分对比（2024）</div>
+            <table class="compare-table">
+                <thead>
+                <tr>
+                    <th>科目</th>
+                    <th>录取者均分</th>
+                    <th>未录取均分</th>
+                    <th>差距</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td style="color:#fff">总分</td>
+                    <td><strong style="color:var(--accent4)">386.0</strong></td>
+                    <td style="color:var(--muted)">369.3</td>
+                    <td><span style="color:var(--accent)">+16.7</span></td>
+                </tr>
+                <tr>
+                    <td style="color:#fff">数学一<span class="tag tag-red">301</span></td>
+                    <td><strong style="color:var(--accent4)">114.4</strong></td>
+                    <td style="color:var(--muted)">109.1</td>
+                    <td><span style="color:var(--accent)">+5.3</span></td>
+                </tr>
+                <tr>
+                    <td style="color:#fff">计算机基础<span class="tag tag-red">885</span></td>
+                    <td><strong style="color:var(--accent4)">130.6</strong></td>
+                    <td style="color:var(--muted)">124.5</td>
+                    <td><span style="color:var(--accent)">+6.1</span></td>
+                </tr>
+                <tr>
+                    <td style="color:#fff">英语一<span class="tag tag-blue">201</span></td>
+                    <td><strong style="color:var(--accent4)">74.9</strong></td>
+                    <td style="color:var(--muted)">70.7</td>
+                    <td><span style="color:var(--accent)">+4.2</span></td>
+                </tr>
+                <tr>
+                    <td style="color:#fff">政治<span class="tag tag-blue">101</span></td>
+                    <td><strong style="color:var(--accent4)">66.2</strong></td>
+                    <td style="color:var(--muted)">65.0</td>
+                    <td><span style="color:var(--muted)">+1.2</span></td>
+                </tr>
+                </tbody>
+            </table>
+            <div style="margin-top:12px;font-size:0.7rem;color:var(--muted);line-height:1.6">
+                ⚡ 数学+885专业课是最关键区分项，两科合计差距达 <strong style="color:var(--accent)">11.4分</strong>
+            </div>
+        </div>
+
+        <div class="panel accent4">
+            <div class="panel-title">录取去向分布（2024年软件工程）</div>
+            <div class="campus-grid">
+                <div class="campus-card">
+                    <div class="campus-name">中关村校区</div>
+                    <div class="campus-count" style="color:var(--accent)">29</div>
+                    <div class="campus-detail">初试均值 ~400<br>竞争最激烈</div>
+                </div>
+                <div class="campus-card">
+                    <div class="campus-name">信创专项</div>
+                    <div class="campus-count" style="color:var(--accent2)">30</div>
+                    <div class="campus-detail">初试均值 381.7<br>Min: 355分</div>
+                </div>
+                <div class="campus-card">
+                    <div class="campus-name">唐山校区</div>
+                    <div class="campus-count" style="color:var(--accent4)">19</div>
+                    <div class="campus-detail">初试均值 374.6<br>Min: 357分</div>
+                </div>
+            </div>
+            <div style="margin-top:20px;background:rgba(255,255,255,0.02);border-radius:8px;padding:12px">
+                <div style="font-size:0.7rem;color:var(--muted);margin-bottom:8px">📌 逆袭案例（2024）</div>
+                <div style="font-size:0.75rem;line-height:1.8">
+                    <span style="color:var(--accent)">吕玥曈</span>：初试仅 <strong style="color:var(--accent)">358分</strong>，复试斩获 <strong style="color:var(--accent4)">90.6分</strong>，最终进入<strong style="color:var(--accent)">中关村</strong><br>
+                    <span style="color:var(--accent3)">朱相达</span>：初试高达 <strong style="color:var(--accent3)">400分</strong>，因复试表现不佳<strong style="color:var(--accent3)">未录取</strong>
+                </div>
+            </div>
+            <div style="margin-top:10px;font-size:0.7rem;color:var(--muted)">
+                复试权重极大：综合面试占复试成绩 60%，上机占 20%
+            </div>
+        </div>
+    </div>
+
+    <!-- Target Score Visual -->
+    <div class="panel" style="animation-delay:0.35s">
+        <div class="panel-title">初试目标分数参考轴（软件工程 / 满分500）</div>
+        <div class="gauge-wrap">
+            <div class="score-track">
+                <!-- Background zones -->
+                <div style="position:absolute;left:0;width:30%;height:100%;background:rgba(232,74,106,0.2);border-radius:8px 0 0 8px"></div>
+                <div style="position:absolute;left:30%;width:25%;height:100%;background:rgba(232,169,74,0.2)"></div>
+                <div style="position:absolute;left:55%;width:25%;height:100%;background:rgba(74,232,169,0.2)"></div>
+                <div style="position:absolute;left:80%;width:20%;height:100%;background:rgba(74,158,232,0.2);border-radius:0 8px 8px 0"></div>
+
+                <!-- Tick marks & Labels -->
+                <!-- 300分 = (300-300)/(431-300) * 100% = 0% -->
+                <!-- 330分 = 23% -->
+                <!-- 352分 = 40% -->
+                <!-- 370分 = 53.4% -->
+                <!-- 380分 = 61.1% -->
+                <!-- 390分 = 68.7% -->
+                <!-- 400分 = 76.3% -->
+                <!-- 431分 = 100% -->
+
+                <div class="score-tick" style="left:23%">
+                    <div class="score-tick-label" style="color:var(--muted)">330<br><span style="color:var(--accent3)">2023线</span></div>
+                </div>
+                <div class="score-tick" style="left:40%;background:var(--accent3)">
+                    <div class="score-tick-label" style="color:var(--accent3)">352<br>2024线</div>
+                </div>
+                <div class="score-tick" style="left:53.4%;background:var(--accent)">
+                    <div class="score-tick-label" style="color:var(--accent)">370<br>安全区</div>
+                </div>
+                <div class="score-tick" style="left:61.1%;background:var(--accent4)">
+                    <div class="score-tick-label" style="color:var(--accent4)">380<br>目标线</div>
+                </div>
+                <div class="score-tick" style="left:76.3%;background:var(--accent2)">
+                    <div class="score-tick-label" style="color:var(--accent2)">400<br>优秀线</div>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:50px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted)">
+                <span><span class="tag tag-red">高危</span> &lt;352 无缘复试</span>
+                <span><span class="tag tag-gold">⚠ 351-369</span> 录取率&lt;60%</span>
+                <span><span class="tag tag-green">✓ 380-399</span> 录取率77%+</span>
+                <span><span class="tag tag-blue">★ 400+</span> 录取率95%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Year Comparison -->
+    <div class="grid-2" style="animation-delay:0.4s">
+        <div class="panel">
+            <div class="panel-title">招生规模变化趋势</div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px">
+                <div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                        <span style="font-size:0.8rem;color:var(--muted)">2023年 统考名额</span>
+                        <span style="font-family:'JetBrains Mono',monospace;font-size:0.8rem">30人</span>
+                    </div>
+                    <div style="height:8px;background:var(--border);border-radius:4px">
+                        <div style="width:83%;height:100%;background:var(--accent2);border-radius:4px;opacity:0.7"></div>
+                    </div>
+                </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                        <span style="font-size:0.8rem;color:var(--muted)">2024年 统考名额</span>
+                        <span style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--accent)">36人 <small style="color:var(--accent4)">▲+20%</small></span>
+                    </div>
+                    <div style="height:8px;background:var(--border);border-radius:4px">
+                        <div style="width:100%;height:100%;background:var(--accent);border-radius:4px;opacity:0.8"></div>
+                    </div>
+                </div>
+                <div style="height:1px;background:var(--border)"></div>
+                <div>
+                    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:10px">2024年复试人数构成</div>
+                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+                        <div style="width:8px;height:8px;background:var(--accent);border-radius:2px"></div>
+                        <span style="font-size:0.75rem">普通计划 118人</span>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+                        <div style="width:8px;height:8px;background:var(--accent2);border-radius:2px"></div>
+                        <span style="font-size:0.75rem">专项计划 3人（贫困地区定向）</span>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <div style="width:8px;height:8px;background:var(--accent3);border-radius:2px"></div>
+                        <span style="font-size:0.75rem">单独考试 12人（最低245分）</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel accent3">
+            <div class="panel-title">2024年复试日程（重要参考）</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+                <div style="background:rgba(255,255,255,0.03);border-radius:6px;padding:10px;display:flex;gap:12px;align-items:flex-start">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--accent);min-width:50px">3.23上午</div>
+                    <div style="font-size:0.75rem;color:var(--muted)">资格审核（中关村教学楼1421）<br><span style="color:var(--accent3)">未通过则复试成绩无效</span></div>
+                </div>
+                <div style="background:rgba(255,255,255,0.03);border-radius:6px;padding:10px;display:flex;gap:12px;align-items:flex-start">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--accent);min-width:50px">3.23上午</div>
+                    <div style="font-size:0.75rem;color:var(--muted)">英语听力（研究生楼301）<br>20分钟，占复试10%</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.03);border-radius:6px;padding:10px;display:flex;gap:12px;align-items:flex-start">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--accent);min-width:50px">3.23下午</div>
+                    <div style="font-size:0.75rem;color:var(--muted)">C/C++上机编程（良乡H221/222）<br>120分钟，占复试20%</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.03);border-radius:6px;padding:10px;display:flex;gap:12px;align-items:flex-start">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--accent3);min-width:50px">3.24全天</div>
+                    <div style="font-size:0.75rem;color:var(--muted)">英语口语（5分钟，10%）<br><strong style="color:var(--accent3)">综合面试（20分钟，60%）</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advice Section -->
+    <div class="panel" style="animation-delay:0.45s;border-color:rgba(232,169,74,0.25)">
+        <div class="panel-title">📋 基于数据的初试备考建议</div>
+        <div class="advice-grid">
+            <div class="advice-card">
+                <div class="advice-title">🎯 总分目标：380分以上</div>
+                <div class="advice-body">
+                    380分以上的录取率达 <strong>77%</strong>，是进入相对安全区的门槛。冲击中关村校区建议目标 <strong>400+</strong>（95%录取率）。2024年复试线为352，但352-369区间录取率仅29-61%，风险极高。
+                </div>
+            </div>
+            <div class="advice-card a2">
+                <div class="advice-title">📐 数学+885 是核心战场</div>
+                <div class="advice-body">
+                    录取者数学均值 <strong>114.4</strong>，885均值 <strong>130.6</strong>，两科合计约 <strong>245分</strong>。这是最大区分项（两科差距合计11.4分）。建议数学争取 <strong>120+</strong>，885争取 <strong>135+</strong>。
+                </div>
+            </div>
+            <div class="advice-card a3">
+                <div class="advice-title">🌐 英语不可忽视</div>
+                <div class="advice-body">
+                    录取者英语均值 <strong>74.9</strong>，未录取者 70.7，差距4.2分，不可小觑。目标 <strong>75分以上</strong>，考虑到北理工英语一难度，建议长期积累词汇和阅读理解，不要临时抱佛脚。
+                </div>
+            </div>
+            <div class="advice-card a4">
+                <div class="advice-title">🗣️ 复试准备同等重要</div>
+                <div class="advice-body">
+                    综合面试占复试 <strong>60%</strong>，上机 C/C++ 编程占 <strong>20%</strong>。数据显示358分逆袭进中关村，400分高分落榜均有先例。初试备考同时需持续练习编程和专业知识，提前准备5分钟自我介绍。
+                </div>
+            </div>
+        </div>
+
+        <div class="note-box" style="margin-top:20px">
+            <strong>政治策略：</strong>录取者与未录取者政治均分差异极小（66.2 vs 65.0），政治保 <strong>65分</strong> 即可，精力优先投入数学和885。<br>
+            <strong>各科分配参考：</strong>政治65 + 英语75 + 数学120 + 885130 = <strong>390分</strong>（预期录取率85%+）<br>
+            <strong>注意：</strong>2024复试线相比2023年大幅提升22分，竞争日趋激烈，需留有余量。
+        </div>
+    </div>
+
+</div>
+
+<div style="text-align:center;padding:32px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted)">
+    数据来源：北京理工大学计算机学院 2023–2024年复试与录取名单 ｜ 仅供参考，以学校官方公告为准
+</div>
+
+</body>
+</html>
