@@ -17,7 +17,7 @@
 ![仪表盘预览-分数段](screenshots/score_dist.png)
 ![仪表盘预览-对比表](screenshots/comparison.png)
 ![仪表盘预览-建议](screenshots/advice.png)
-
+![仪表盘预览-总结](screenshots/summary.png)
 ---
 
 ## 📊 核心数据结论（软件工程 085405）
