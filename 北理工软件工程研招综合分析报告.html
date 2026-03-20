@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>北京理工大学 软件工程 研招综合分析报告 2023–2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #13161e;
+  --card: #181c26;
+  --border: #232840;
+  --border2: #2d3350;
+  --gold: #e8b84b;
+  --gold2: rgba(232,184,75,0.12);
+  --blue: #4f9cf0;
+  --blue2: rgba(79,156,240,0.12);
+  --green: #42c98a;
+  --green2: rgba(66,201,138,0.12);
+  --red: #f05a5a;
+  --red2: rgba(240,90,90,0.12);
+  --amber: #f09b3b;
+  --amber2: rgba(240,155,59,0.12);
+  --purple: #a472f0;
+  --purple2: rgba(164,114,240,0.12);
+  --text: #dde3f0;
+  --muted: #5a6380;
+  --muted2: #7a85a8;
+  --mono: 'JetBrains Mono', monospace;
+  --serif: 'Noto Serif SC', serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* NAV */
+.toc {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(13,15,20,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0;
+  overflow-x: auto; padding: 0 24px;
+  scrollbar-width: none;
+}
+.toc::-webkit-scrollbar { display: none; }
+.toc a {
+  display: block; padding: 14px 16px;
+  font-family: var(--mono); font-size: 0.65rem;
+  letter-spacing: 0.1em; color: var(--muted); text-decoration: none;
+  white-space: nowrap; border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.toc a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+.toc-logo { font-family: var(--mono); font-size: 0.7rem; color: var(--gold); margin-right: 16px; white-space: nowrap; }
+
+/* HERO */
+.hero {
+  text-align: center; padding: 64px 24px 48px;
+  background: radial-gradient(ellipse at 30% 0%, rgba(232,184,75,0.06) 0%, transparent 55%),
+              radial-gradient(ellipse at 70% 100%, rgba(79,156,240,0.05) 0%, transparent 55%);
+  border-bottom: 1px solid var(--border);
+}
+.hero-badge {
+  display: inline-block;
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.18em;
+  color: var(--gold); background: var(--gold2);
+  border: 1px solid rgba(232,184,75,0.25);
+  padding: 4px 14px; border-radius: 20px; margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(1.6rem,3.5vw,2.6rem); font-weight: 900;
+  color: #fff; letter-spacing: 0.04em; margin-bottom: 10px;
+}
+.hero p { color: var(--muted2); font-size: 0.9rem; }
+
+/* LAYOUT */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 48px 0 0; }
+.section-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+}
+.section-num {
+  font-family: var(--mono); font-size: 0.65rem; color: var(--gold);
+  background: var(--gold2); border: 1px solid rgba(232,184,75,0.2);
+  padding: 3px 10px; border-radius: 4px;
+}
+.section-title-text { font-size: 1.1rem; font-weight: 700; color: #fff; }
+.section-line { flex: 1; height: 1px; background: var(--border); }
+
+/* GRID */
+.g4 { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.g3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.g2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.g2-3 { display: grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 16px; }
+
+/* CARDS */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+  position: relative; overflow: hidden;
+}
+.card-top { position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+
+.stat-label { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 8px; }
+.stat-val { font-size: 2.2rem; font-weight: 900; line-height: 1; }
+.stat-sub { font-family: var(--mono); font-size: 0.65rem; color: var(--muted2); margin-top: 6px; }
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em;
+  color: var(--muted); text-align: left;
+  padding: 8px 12px; border-bottom: 1px solid var(--border2);
+}
+.data-table td {
+  padding: 11px 12px; font-size: 0.82rem;
+  border-bottom: 1px solid rgba(35,40,64,0.5);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* TAGS */
+.tag { display: inline-block; font-family: var(--mono); font-size: 0.6rem; padding: 2px 7px; border-radius: 3px; }
+.tg { background: var(--green2); color: var(--green); }
+.tr { background: var(--red2); color: var(--red); }
+.ta { background: var(--amber2); color: var(--amber); }
+.tb { background: var(--blue2); color: var(--blue); }
+.tp { background: var(--purple2); color: var(--purple); }
+
+/* ANGLE CARDS */
+.angle-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+  border-left: 3px solid transparent;
+}
+.angle-icon { font-size: 1.1rem; margin-bottom: 10px; display: block; }
+.angle-title { font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.angle-body { font-size: 0.78rem; color: var(--muted2); line-height: 1.8; }
+.angle-body strong { color: var(--text); }
+
+/* PREDICTION */
+.pred-table { width: 100%; }
+.pred-row {
+  display: grid; grid-template-columns: 160px 1fr;
+  padding: 13px 0; border-bottom: 1px solid var(--border);
+  gap: 16px; align-items: start;
+}
+.pred-row:last-child { border-bottom: none; }
+.pred-key { font-family: var(--mono); font-size: 0.68rem; color: var(--muted2); }
+.pred-content { font-size: 0.82rem; color: var(--text); line-height: 1.7; }
+.pred-content .big { font-size: 1.4rem; font-weight: 900; }
+
+/* SCORE DISTRIBUTION BAR */
+.dist-bar-wrap { display: flex; flex-direction: column; gap: 7px; }
+.dist-row { display: flex; align-items: center; gap: 10px; }
+.dist-lbl { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); width: 78px; text-align: right; flex-shrink: 0; }
+.dist-track { flex: 1; height: 22px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; }
+.dist-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; }
+.dist-fill span { font-family: var(--mono); font-size: 0.6rem; color: rgba(255,255,255,0.8); }
+.dist-n { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); width: 36px; text-align: right; flex-shrink: 0; }
+
+/* TIMELINE */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: grid; grid-template-columns: 100px 20px 1fr; gap: 16px; align-items: start; padding-bottom: 20px; }
+.tl-year { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; text-align: right; padding-top: 2px; }
+.tl-dot-wrap { display: flex; flex-direction: column; align-items: center; }
+.tl-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid; flex-shrink: 0; }
+.tl-line { width: 2px; flex: 1; background: var(--border2); min-height: 20px; margin-top: 2px; }
+.tl-content { padding-bottom: 4px; }
+.tl-score { font-size: 1.6rem; font-weight: 900; line-height: 1; }
+.tl-detail { font-size: 0.75rem; color: var(--muted2); margin-top: 6px; line-height: 1.7; }
+.tl-delta { font-family: var(--mono); font-size: 0.65rem; margin-left: 10px; }
+
+/* QUOTE */
+.quote-box {
+  border-left: 3px solid var(--gold);
+  padding: 14px 18px;
+  background: var(--gold2);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.82rem; color: var(--text); line-height: 1.8;
+}
+.quote-box strong { color: var(--gold); }
+
+/* FOOTNOTE */
+.footnote { font-family: var(--mono); font-size: 0.6rem; color: var(--muted); text-align: center; padding: 40px 24px 0; }
+
+/* CHART CONTAINERS */
+.ch-wrap { position: relative; width: 100%; }
+
+@media (max-width: 860px) {
+  .g4 { grid-template-columns: repeat(2,1fr); }
+  .g3 { grid-template-columns: repeat(2,1fr); }
+  .g2, .g2-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .g4, .g3 { grid-template-columns: 1fr 1fr; }
+  .pred-row { grid-template-columns: 1fr; gap: 4px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="toc">
+  <span class="toc-logo">北理工 · 软件工程</span>
+  <a href="#s1">核心数据</a>
+  <a href="#s2">分数走势</a>
+  <a href="#s3">分布分析</a>
+  <a href="#s4">原因解析</a>
+  <a href="#s5">2027预测</a>
+  <a href="#s6">备考建议</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">COMPREHENSIVE ANALYSIS · 2023–2026 DATA</div>
+  <h1>北京理工大学 · 软件工程研招综合分析</h1>
+  <p>085405 软件工程 ｜ 四年数据深度解析 ｜ 含2027预测</p>
+</div>
+
+<div class="container">
+
+<!-- S1: 核心数据 -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title-text">四年核心数据总览</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="g4" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--muted),transparent)"></div>
+      <div class="stat-label">2023 复试线</div>
+      <div class="stat-val" style="color:var(--text)">330</div>
+      <div class="stat-sub">进复试 114人 ｜ 录取 71人</div>
+    </div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--red),transparent)"></div>
+      <div class="stat-label">2024 复试线 · 峰值</div>
+      <div class="stat-val" style="color:var(--red)">352</div>
+      <div class="stat-sub"><span class="tag tr">▲ +22</span> 进复试 118人 ｜ 录取 78人</div>
+    </div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--green),transparent)"></div>
+      <div class="stat-label">2025 复试线 · 谷值</div>
+      <div class="stat-val" style="color:var(--green)">330</div>
+      <div class="stat-sub"><span class="tag tg">▼ −22</span> 骤降回基准，其他数据待公布</div>
+    </div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--amber),transparent)"></div>
+      <div class="stat-label">2026 复试线 · 回升</div>
+      <div class="stat-val" style="color:var(--amber)">341</div>
+      <div class="stat-sub"><span class="tag ta">▲ +11</span> 进复试 109人 ｜ 录取 70人</div>
+    </div>
+  </div>
+
+  <!-- Full data table -->
+  <div class="card">
+    <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--blue),transparent)"></div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>年份</th>
+          <th>复试线</th>
+          <th>同比</th>
+          <th>进复试人数</th>
+          <th>拟录取人数</th>
+          <th>淘汰率</th>
+          <th>中关村</th>
+          <th>信创</th>
+          <th>唐山</th>
+          <th>招生名额(统考)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">2023</td>
+          <td style="font-weight:700">330</td>
+          <td><span class="tag tb">基准</span></td>
+          <td>114</td>
+          <td>71</td>
+          <td>37.7%</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>30</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">2024</td>
+          <td style="font-weight:700;color:var(--red)">352</td>
+          <td><span class="tag tr">▲+22</span></td>
+          <td>118</td>
+          <td>78</td>
+          <td>33.9%</td>
+          <td style="color:var(--gold)">29</td>
+          <td style="color:var(--blue)">30</td>
+          <td style="color:var(--green)">19</td>
+          <td>36</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">2025</td>
+          <td style="font-weight:700;color:var(--green)">330</td>
+          <td><span class="tag tg">▼−22</span></td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">2026</td>
+          <td style="font-weight:700;color:var(--amber)">341</td>
+          <td><span class="tag ta">▲+11</span></td>
+          <td>109</td>
+          <td>70</td>
+          <td>35.8%</td>
+          <td style="color:var(--gold)">36 <span class="tag tg">+7</span></td>
+          <td style="color:var(--blue)">29 <span class="tag tb">−1</span></td>
+          <td style="color:var(--green)">5 <span class="tag tr">−14</span></td>
+          <td>36+29+5=70</td>
+        </tr>
+        <tr style="background:rgba(232,184,75,0.04)">
+          <td style="font-weight:600;color:var(--gold)">2027 预测</td>
+          <td style="font-weight:700;color:var(--gold)">335~345</td>
+          <td><span class="tag tp">预测</span></td>
+          <td>100~115</td>
+          <td>65~75</td>
+          <td>~34~38%</td>
+          <td style="color:var(--gold)">36~38</td>
+          <td style="color:var(--blue)">27~30</td>
+          <td style="color:var(--green)">0~5</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2026 campus breakdown detail -->
+  <div class="g3" style="margin-top:16px">
+    <div class="card" style="border-color:rgba(232,184,75,0.3)">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--gold),transparent)"></div>
+      <div class="stat-label">中关村校区 2026</div>
+      <div class="stat-val" style="color:var(--gold)">36人</div>
+      <div class="stat-sub">较2024年 ▲+7人 ｜ 竞争最激烈<br>进复试者需达约390+分方可稳录</div>
+    </div>
+    <div class="card" style="border-color:rgba(79,156,240,0.3)">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--blue),transparent)"></div>
+      <div class="stat-label">信创学院 2026</div>
+      <div class="stat-val" style="color:var(--blue)">29人</div>
+      <div class="stat-sub">较2024年 −1人基本持平<br>初试均值约382 ｜ 复试逆袭空间大</div>
+    </div>
+    <div class="card" style="border-color:rgba(240,90,90,0.3)">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--red),transparent)"></div>
+      <div class="stat-label">唐山研究院 2026</div>
+      <div class="stat-val" style="color:var(--red)">5人</div>
+      <div class="stat-sub">较2024年 ▼−14人 <strong>骤降73%</strong><br>趋势：或将进一步缩减至0</div>
+    </div>
+  </div>
+</div>
+
+<!-- S2: 分数走势 -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title-text">历年分数走势与规律</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="g2-3" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--blue),transparent)"></div>
+      <div style="font-family:var(--mono);font-size:0.62rem;color:var(--muted);margin-bottom:12px">复试分数线走势（含2027预测区间）</div>
+      <div class="ch-wrap" style="height:240px"><canvas id="lineChart"></canvas></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <!-- Timeline -->
+      <div class="card" style="flex:1">
+        <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--gold),transparent)"></div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-year" style="color:var(--muted2)">2023</div>
+            <div class="tl-dot-wrap">
+              <div class="tl-dot" style="border-color:var(--muted);background:var(--muted)"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-score" style="color:var(--text)">330 <span class="tl-delta" style="color:var(--muted)">基准</span></div>
+              <div class="tl-detail">114人进复试，录取71人，淘汰率37.7%</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year" style="color:var(--red)">2024</div>
+            <div class="tl-dot-wrap">
+              <div class="tl-dot" style="border-color:var(--red);background:var(--red)"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-score" style="color:var(--red)">352 <span class="tl-delta" style="color:var(--red)">▲+22 峰值</span></div>
+              <div class="tl-detail">118人进复试，录取78人，招生名额扩至36人</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year" style="color:var(--green)">2025</div>
+            <div class="tl-dot-wrap">
+              <div class="tl-dot" style="border-color:var(--green);background:var(--green)"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-score" style="color:var(--green)">330 <span class="tl-delta" style="color:var(--green)">▼−22 回谷</span></div>
+              <div class="tl-detail">高线劝退效应显现，报考人数收缩</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year" style="color:var(--amber)">2026</div>
+            <div class="tl-dot-wrap">
+              <div class="tl-dot" style="border-color:var(--amber);background:var(--amber)"></div>
+              <div class="tl-line" style="opacity:0"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-score" style="color:var(--amber)">341 <span class="tl-delta" style="color:var(--amber)">▲+11 小幅回升</span></div>
+              <div class="tl-detail">109人进复试，唐山名额骤降至5人，中关村扩至36人</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="stat-label">四年均值</div>
+      <div class="stat-val" style="color:var(--gold)">338.5</div>
+      <div class="stat-sub">330 + 352 + 330 + 341 均值<br>系统有向均值回归的自纠偏机制</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">峰谷振幅</div>
+      <div class="stat-val" style="color:var(--red)">±22分</div>
+      <div class="stat-sub">最大偏差22分（2024年）<br>单次振幅远超国家线波动</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">走势特征</div>
+      <div class="stat-val" style="font-size:1.5rem;color:var(--purple)">N形震荡</div>
+      <div class="stat-sub">上升→骤降→回升<br>非单向漂移，而是周期性自纠偏</div>
+    </div>
+  </div>
+</div>
+
+<!-- S3: 2026分数分布 -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title-text">2026年分数分布深度分析</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--blue),transparent)"></div>
+      <div style="font-family:var(--mono);font-size:0.62rem;color:var(--muted);margin-bottom:14px">2026 软件工程进复试人数分段分布（109人）</div>
+      <div class="dist-bar-wrap">
+        <div class="dist-row"><div class="dist-lbl">[415,425)</div><div class="dist-track"><div class="dist-fill" style="width:5%;background:rgba(79,156,240,0.8)"><span>5</span></div></div><div class="dist-n">5</div></div>
+        <div class="dist-row"><div class="dist-lbl">[405,415)</div><div class="dist-track"><div class="dist-fill" style="width:9%;background:rgba(79,156,240,0.75)"><span>10</span></div></div><div class="dist-n">10</div></div>
+        <div class="dist-row"><div class="dist-lbl">[395,405)</div><div class="dist-track"><div class="dist-fill" style="width:14%;background:rgba(79,156,240,0.7)"><span>15</span></div></div><div class="dist-n">15</div></div>
+        <div class="dist-row"><div class="dist-lbl">[385,395)</div><div class="dist-track"><div class="dist-fill" style="width:16%;background:rgba(66,201,138,0.7)"><span>17</span></div></div><div class="dist-n">17</div></div>
+        <div class="dist-row"><div class="dist-lbl">[375,385)</div><div class="dist-track"><div class="dist-fill" style="width:15%;background:rgba(66,201,138,0.6)"><span>16</span></div></div><div class="dist-n">16</div></div>
+        <div class="dist-row"><div class="dist-lbl">[365,375)</div><div class="dist-track"><div class="dist-fill" style="width:17%;background:rgba(240,155,59,0.65)"><span>18</span></div></div><div class="dist-n">18</div></div>
+        <div class="dist-row"><div class="dist-lbl">[355,365)</div><div class="dist-track"><div class="dist-fill" style="width:16%;background:rgba(240,155,59,0.55)"><span>17</span></div></div><div class="dist-n">17</div></div>
+        <div class="dist-row"><div class="dist-lbl">[341,355)</div><div class="dist-track"><div class="dist-fill" style="width:10%;background:rgba(240,90,90,0.6)"><span>11</span></div></div><div class="dist-n">11</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--green),transparent)"></div>
+      <div style="font-family:var(--mono);font-size:0.62rem;color:var(--muted);margin-bottom:14px">各校区录取分数对比（2024 vs 2026）</div>
+      <div class="ch-wrap" style="height:220px"><canvas id="campusChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--gold),transparent)"></div>
+      <div class="stat-label">2026 最高分</div>
+      <div class="stat-val" style="color:var(--gold)">424</div>
+      <div class="stat-sub">数学150+专业课135以上才有此分段<br>顶尖生源质量维持稳定</div>
+    </div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--amber),transparent)"></div>
+      <div class="stat-label">竞争最密集区间</div>
+      <div class="stat-val" style="color:var(--amber)">360~395</div>
+      <div class="stat-sub">约50人集中于此区间<br>每1分差距决定录取去向</div>
+    </div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--red),transparent)"></div>
+      <div class="stat-label">2026 淘汰分布</div>
+      <div class="stat-val" style="color:var(--red)">39人</div>
+      <div class="stat-sub">占进复试109人的35.8%<br>大量淘汰集中在370分以下区间</div>
+    </div>
+  </div>
+</div>
+
+<!-- S4: 原因解析 -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title-text">分数变化深层原因 · 多维解析</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="quote-box" style="margin-bottom:24px">
+    核心逻辑：<strong>2024年的高分数线是"因"，2025年骤降是"果"；2025年的低线是"因"，2026年小幅回升是"果"。</strong>
+    分数线的波动不是随机噪声，而是报考群体的集体理性博弈结果，具有可预测的均值回归特性。
+    以下从七个维度解析背后的完整驱动链条。
+  </div>
+
+  <!-- 7 angles grid -->
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+
+    <div class="angle-card" style="border-left-color:var(--blue)">
+      <span class="angle-icon">🌐</span>
+      <div class="angle-title">社会宏观层面</div>
+      <div class="angle-body">
+        全国考研报名人数在2024年达到438万峰值后急剧收缩，2025年约<strong>388万人报名，同比减少50万</strong>，降幅超过11%。这是近十年来的首次大幅下降，标志着"考研热"的结构性退潮。CS行业自2023年起持续收缩，大厂裁员、HC冻结、降薪成为常态，直接动摇了"读研→大厂高薪"的叙事逻辑。就业层面，硕士与本科的薪资差距在部分CS岗位上已显著收窄，<strong>性价比质疑在社交媒体上形成强烈共鸣</strong>，大量潜在考生做出了不读研的理性选择。
+      </div>
+    </div>
+
+    <div class="angle-card" style="border-left-color:var(--purple)">
+      <span class="angle-icon">🧠</span>
+      <div class="angle-title">学生心理层面</div>
+      <div class="angle-body">
+        2024年352分的高线产生了强烈的<strong>心理锚定效应</strong>：边缘考生（预估分在330~350之间）普遍认为自己"没有机会"而放弃报考，这批人的退出直接导致2025年生源池收缩，底部分数线回落至330。这是典型的<strong>博弈论中的"鸽派退出"效应</strong>——强者维持，弱者主动出局，使整体竞争烈度下降。反之，2025年330的低线在社群中广泛传播后，又重新唤起了此前因高线而放弃的考生的信心，2026年出现回流，推动分数至341。<strong>信息透明化是放大这一周期的关键催化剂</strong>——历年分数线和复试名单已几乎完全公开。
+      </div>
+    </div>
+
+    <div class="angle-card" style="border-left-color:var(--gold)">
+      <span class="angle-icon">🏗️</span>
+      <div class="angle-title">招生结构层面</div>
+      <div class="angle-body">
+        2026年最重大的结构性变化是<strong>唐山研究院名额从19骤降至5人（降幅74%）</strong>，一下子减少14个录取名额，直接压缩了总体录取数量。这类"低门槛去向"的大幅萎缩，意味着<strong>有效录取机会减少，名义竞争比虽然降低（进复试人数少），但去掉无效名额后实际竞争并未同等减轻</strong>。与此同时，中关村名额从29增至36（+7），优质资源集中度提升，竞争结构向两极分化：冲刺中关村的压力反而上升，信创/唐山方向的竞争相对松弛。
+      </div>
+    </div>
+
+    <div class="angle-card" style="border-left-color:var(--green)">
+      <span class="angle-icon">📊</span>
+      <div class="angle-title">报考生态层面</div>
+      <div class="angle-body">
+        北理工软件工程的报考群体高度依赖<strong>"三跨"（跨专业、跨学校、跨地区）考生</strong>，这类群体抗风险能力弱，对分数线变化极为敏感。当一年分数线高企，次年这部分群体会优先调整策略（换学校、换专业或放弃），成为分数波动的最大弹性来源。此外，<strong>调剂名额的收紧和报考信息的极度透明化</strong>，使得"试试看"心理大幅减弱，报考行为更加理性。近年来大量考研培训机构的数据分析工具也帮助考生更精准预判，进一步加剧了这种弹性退出效应。
+      </div>
+    </div>
+
+    <div class="angle-card" style="border-left-color:var(--amber)">
+      <span class="angle-icon">🏛️</span>
+      <div class="angle-title">高校政策层面</div>
+      <div class="angle-body">
+        近年北理工持续推进<strong>本科生直博和推免比例提升</strong>，高质量推免生源挤占了部分统考名额。同时，国家推动的<strong>专项计划（退役军人、骨干计划等）</strong>在复试名单中稳定占据一定名额，实际面向社会统考生的有效录取人数可能低于公示总录取数。值得注意的是，2026年进复试通知明确注明"进复试人数不含退役/骨干计划"，说明学校对这类名额的管理更加规范，但也意味着<strong>留给普通考生的配额更加透明，竞争更为精确化</strong>。
+      </div>
+    </div>
+
+    <div class="angle-card" style="border-left-color:var(--red)">
+      <span class="angle-icon">💼</span>
+      <div class="angle-title">就业与产业层面</div>
+      <div class="angle-body">
+        2023年以来，<strong>CS行业整体进入结构性调整期</strong>：头部互联网公司持续缩减应届HC，AI工具的普及改变了对传统软件岗位的需求结构，大量中小型软件企业在经济下行压力下倒闭或裁员。这直接压缩了软件工程硕士的预期回报，部分考生转向<strong>体制内（公务员/事业单位）、出国留学或直接本科就业</strong>，分流了一批原本会竞争北理工软件工程的考生。与此同时，AI/大模型方向的热度持续上升，部分考生将报考目标转向人工智能（085410）或计算机科学（081200），<strong>软件工程的相对吸引力有所下降</strong>。
+      </div>
+    </div>
+
+    <div class="angle-card" style="border-left-color:var(--purple);grid-column:1/-1">
+      <span class="angle-icon">🔄</span>
+      <div class="angle-title">系统自纠偏机制（综合层面）</div>
+      <div class="angle-body" style="columns:2;column-gap:24px">
+        综合以上六个维度，北理工软件工程分数线的波动本质上是一个<strong>具有内生稳定性的反馈系统</strong>。当分数线偏高时，边缘报考者退出、整体竞争压力下降、次年分数回落；当分数线偏低时，被抑制的需求重新释放、报考密度回升、分数反弹。这种机制使得四年均值稳定在<strong>338.5分附近</strong>，单次大幅偏离（如2024年的352）会在后续1~2年内得到纠偏。
+        <br><br>
+        值得特别关注的是<strong>唐山名额收缩</strong>这一结构性变量：它减少了"低门槛录取"的缓冲空间，使得边缘分数段的竞争更加残酷，可能在未来推动实际录取均值微幅上移。而<strong>中关村名额扩大</strong>则会吸引更多高分考生集中竞争中关村去向，反而在高分段制造新的竞争烈度。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5: 2027预测 -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title-text">2027年招生情况综合预测</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card" style="border-color:rgba(232,184,75,0.3)">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--gold),transparent)"></div>
+      <div style="font-family:var(--mono);font-size:0.62rem;color:var(--muted);margin-bottom:14px">2027年预测分数区间（含历年对比）</div>
+      <div class="ch-wrap" style="height:220px"><canvas id="predChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--purple),transparent)"></div>
+      <div style="font-family:var(--mono);font-size:0.62rem;color:var(--muted);margin-bottom:16px">各指标预测值</div>
+      <div class="pred-table">
+        <div class="pred-row">
+          <span class="pred-key">复试分数线</span>
+          <div class="pred-content"><span class="big" style="color:var(--gold)">335~345</span><br>中心值约 <strong>340分</strong>。四年均值338.5，2026年从330回升至341，系统大概率继续温和运行，再出现352式突刺概率低于15%。</div>
+        </div>
+        <div class="pred-row">
+          <span class="pred-key">进复试人数</span>
+          <div class="pred-content"><span class="big" style="color:var(--blue)">100~115人</span><br>全国报考总量继续温和下降，北理工软件工程报考密度或小幅回升（因2026线适中），两力相抵后约100~115人进复试。</div>
+        </div>
+        <div class="pred-row">
+          <span class="pred-key">拟录取人数</span>
+          <div class="pred-content"><span class="big" style="color:var(--green)">65~75人</span><br>取决于唐山名额是否进一步压缩。若唐山归零，总录取约65人；若维持5人，则约70人；中关村若再扩至38人，高分段竞争加剧。</div>
+        </div>
+        <div class="pred-row">
+          <span class="pred-key">中关村去向</span>
+          <div class="pred-content">目标分 <strong style="color:var(--gold)">390分以上</strong><br>名额扩大但报考中关村的考生更集中，安全线实际未降，冲刺需准备400+。</div>
+        </div>
+        <div class="pred-row">
+          <span class="pred-key">信创去向</span>
+          <div class="pred-content">目标分 <strong style="color:var(--blue)">360~380分</strong><br>复试表现强可以在此分段实现逆袭，信创名额相对稳定，竞争压力介于中关村和唐山之间。</div>
+        </div>
+        <div class="pred-row">
+          <span class="pred-key">复试淘汰率</span>
+          <div class="pred-content">预计 <strong>33~38%</strong><br>结构稳定，复试仍是决定录取与否的最大变量。初试高分≠稳录，复试逆袭案例每年都在发生。</div>
+        </div>
+        <div class="pred-row">
+          <span class="pred-key">核心不确定因素</span>
+          <div class="pred-content" style="color:var(--red)">① 唐山名额是否归零<br>② 国家信创政策是否调整信创学院方向<br>③ 全国报考规模是否出现超预期反弹<br>④ 学校是否调整推免/直博比例</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quote-box">
+    <strong>预测核心判断：</strong>2027年是近几年报考北理工软件工程的相对窗口期——分数线大概率在335~345区间温和运行，复试线不会再现352的极端高位。但需警惕的是：<strong>中关村名额扩大带来的高分段竞争集中化</strong>，以及<strong>唐山名额持续萎缩带来的总录取规模压缩</strong>，二者叠加意味着分数虽不高，但想拿到好去向仍然需要扎实的初试成绩和强力的复试表现。
+  </div>
+</div>
+
+<!-- S6: 备考建议 -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <span class="section-title-text">2027备考策略建议</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px">
+    <div class="card" style="border-color:rgba(240,155,59,0.3)">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--amber),transparent)"></div>
+      <div class="angle-title" style="margin-bottom:10px">📐 各科目目标分配</div>
+      <table class="data-table" style="font-size:0.78rem">
+        <thead>
+          <tr><th>科目</th><th>保底</th><th>目标</th><th>冲刺</th><th>权重分析</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>政治 101</td>
+            <td>63</td>
+            <td style="color:var(--amber)">65</td>
+            <td>70</td>
+            <td style="color:var(--muted2)">录取差距仅1.2分，保线即可</td>
+          </tr>
+          <tr>
+            <td>英语一 201</td>
+            <td>65</td>
+            <td style="color:var(--amber)">72~75</td>
+            <td>80</td>
+            <td style="color:var(--muted2)">录取差距4.2分，不可忽视</td>
+          </tr>
+          <tr>
+            <td>数学一 301</td>
+            <td>105</td>
+            <td style="color:var(--amber)">118~125</td>
+            <td>135</td>
+            <td style="color:var(--red)">录取差距5.3分，核心区分项</td>
+          </tr>
+          <tr>
+            <td>885专业课</td>
+            <td>110</td>
+            <td style="color:var(--amber)">128~135</td>
+            <td>140</td>
+            <td style="color:var(--red)">录取差距6.1分，最大区分项</td>
+          </tr>
+          <tr style="background:rgba(232,184,75,0.05)">
+            <td style="color:var(--gold)">合计（目标）</td>
+            <td>—</td>
+            <td style="color:var(--gold);font-weight:700">383~400</td>
+            <td style="color:var(--gold)">425</td>
+            <td style="color:var(--green)">380+录取率约77%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="border-color:rgba(79,156,240,0.3)">
+      <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--blue),transparent)"></div>
+      <div class="angle-title" style="margin-bottom:10px">🎯 分目标策略</div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:0.78rem">
+        <div style="background:rgba(79,156,240,0.08);border-radius:8px;padding:12px;border-left:3px solid var(--blue)">
+          <div style="font-weight:700;color:var(--blue);margin-bottom:4px">冲刺中关村（400分以上）</div>
+          <div style="color:var(--muted2);line-height:1.7">数学需达130+，885需达135+，英语75+，总分400以上，配合中等偏上复试表现即可锁定。历年中关村录取最低初试约378（配合高复试分），稳录需390+。</div>
+        </div>
+        <div style="background:rgba(66,201,138,0.08);border-radius:8px;padding:12px;border-left:3px solid var(--green)">
+          <div style="font-weight:700;color:var(--green);margin-bottom:4px">保底信创（360~380分）</div>
+          <div style="color:var(--muted2);line-height:1.7">信创名额约29~30人，初试360~380分区间大概率可进入，复试表现80分以上可稳录。信创实际培养质量较好，认可度逐年提升，不必过分追求中关村。</div>
+        </div>
+        <div style="background:rgba(240,90,90,0.08);border-radius:8px;padding:12px;border-left:3px solid var(--red)">
+          <div style="font-weight:700;color:var(--red);margin-bottom:4px">唐山方向（谨慎）</div>
+          <div style="color:var(--muted2);line-height:1.7">2026年名额已降至5人，2027年有归零风险。除非有明确意愿去唐山，否则不建议以唐山去向作为底线保底，调剂预案比依赖唐山名额更稳妥。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:rgba(164,114,240,0.3)">
+    <div class="card-top" style="background:linear-gradient(90deg,transparent,var(--purple),transparent)"></div>
+    <div class="angle-title" style="margin-bottom:12px">🗣️ 复试备考：权重60%的综合面试</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:0.78rem">
+      <div style="background:rgba(164,114,240,0.06);border-radius:8px;padding:12px">
+        <div style="color:var(--purple);font-weight:700;margin-bottom:6px">综合面试 60%</div>
+        <div style="color:var(--muted2);line-height:1.7">5分钟自我介绍、10分钟专业问答、5分钟素质问答。需提前准备英文自我介绍，熟悉操作系统、数据结构、计网、数据库核心考点。案例：358分→复试90.6→中关村。</div>
+      </div>
+      <div style="background:rgba(79,156,240,0.06);border-radius:8px;padding:12px">
+        <div style="color:var(--blue);font-weight:700;margin-bottom:6px">C/C++上机 20%</div>
+        <div style="color:var(--muted2);line-height:1.7">120分钟，GCC/G++编译器，OJ系统自动判分。需每天刷题保持手感，重点掌握链表、树、图、动态规划、贪心。初试后不要停止练习，否则手感断层。</div>
+      </div>
+      <div style="background:rgba(66,201,138,0.06);border-radius:8px;padding:12px">
+        <div style="color:var(--green);font-weight:700;margin-bottom:6px">英语口语+听力 20%</div>
+        <div style="color:var(--muted2);line-height:1.7">听力20分钟（占10%），口语5分钟随机抽题（占10%）。难度不高，但流利度和准确度都会影响印象分，建议初试后针对性练习1~2周口语表达。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<div class="footnote">
+  数据来源：北京理工大学计算机学院官方公告 · 2023–2026年复试名单与招生信息 · 数据截至2026年3月<br>
+  本报告仅供参考，招生政策每年可能调整，请以学校官方公告为准 · 生成日期 2026-03-19
+</div>
+
+<script>
+// Chart defaults
+Chart.defaults.color = '#5a6380';
+Chart.defaults.borderColor = '#232840';
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 11;
+
+// Line chart - trend
+new Chart(document.getElementById('lineChart'), {
+  type: 'line',
+  data: {
+    labels: ['2023', '2024', '2025', '2026', '2027预测低', '2027预测高'],
+    datasets: [
+      {
+        label: '复试线',
+        data: [330, 352, 330, 341, null, null],
+        borderColor: '#4f9cf0', backgroundColor: 'rgba(79,156,240,0.07)',
+        tension: 0.35, pointRadius: 6, fill: true,
+        pointBackgroundColor: ['#8899b8','#f05a5a','#42c98a','#f09b3b','transparent','transparent'],
+        pointBorderColor: ['#8899b8','#f05a5a','#42c98a','#f09b3b','transparent','transparent'],
+      },
+      {
+        label: '预测上限', data: [null,null,null,341,null,345],
+        borderColor: 'rgba(240,90,90,0.45)', borderDash:[5,4],
+        pointRadius:[0,0,0,0,0,5], pointBackgroundColor:'rgba(240,90,90,0.6)',
+        fill:false, tension:0.2
+      },
+      {
+        label: '预测下限', data: [null,null,null,341,null,335],
+        borderColor: 'rgba(66,201,138,0.45)', borderDash:[5,4],
+        pointRadius:[0,0,0,0,0,5], pointBackgroundColor:'rgba(66,201,138,0.6)',
+        fill:false, tension:0.2
+      },
+      {
+        label: '均值线', data: [338.5,338.5,338.5,338.5,338.5,338.5],
+        borderColor: 'rgba(232,184,75,0.25)', borderDash:[2,4],
+        pointRadius:0, fill:false, tension:0
+      }
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}`}} },
+    scales:{
+      x:{ ticks:{color:'#5a6380'}, grid:{color:'rgba(35,40,64,0.8)'} },
+      y:{ min:315, max:365, ticks:{color:'#5a6380',stepSize:10}, grid:{color:'rgba(35,40,64,0.8)'},
+        title:{display:true,text:'分数线',color:'#5a6380'} }
+    }
+  }
+});
+
+// Campus bar chart 2024 vs 2026
+new Chart(document.getElementById('campusChart'), {
+  type: 'bar',
+  data: {
+    labels: ['中关村', '信创', '唐山'],
+    datasets: [
+      { label:'2024', data:[29,30,19], backgroundColor:'rgba(79,156,240,0.45)', borderRadius:4 },
+      { label:'2026', data:[36,29,5], backgroundColor:['rgba(232,184,75,0.7)','rgba(79,156,240,0.55)','rgba(240,90,90,0.55)'], borderRadius:4 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:true, position:'top', labels:{color:'#7a85a8',boxWidth:10,padding:12}},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}人`}}
+    },
+    scales:{
+      x:{ ticks:{color:'#5a6380'}, grid:{display:false} },
+      y:{ ticks:{color:'#5a6380'}, grid:{color:'rgba(35,40,64,0.8)'}, max:45 }
+    }
+  }
+});
+
+// Prediction chart
+new Chart(document.getElementById('predChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2023实际', '2024实际', '2025实际', '2026实际', '2027预测'],
+    datasets: [
+      {
+        label: '复试线',
+        data: [330, 352, 330, 341, 340],
+        backgroundColor: ['rgba(136,153,184,0.6)','rgba(240,90,90,0.7)','rgba(66,201,138,0.7)','rgba(240,155,59,0.7)','rgba(232,184,75,0.5)'],
+        borderRadius: 6,
+        borderSkipped: false
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      annotation:{},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.raw}分`}}
+    },
+    scales:{
+      x:{ ticks:{color:'#5a6380'}, grid:{display:false} },
+      y:{ min:310, max:370, ticks:{color:'#5a6380',stepSize:10}, grid:{color:'rgba(35,40,64,0.8)'},
+        title:{display:true,text:'分数线',color:'#5a6380'} }
+    }
+  }
+});
+</script>
+</body>
+</html>
